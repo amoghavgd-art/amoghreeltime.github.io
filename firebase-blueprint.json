@@ -1,0 +1,83 @@
+{
+  "entities": {
+    "WatchlistItem": {
+      "title": "WatchlistItem",
+      "description": "A movie recommendation saved to a user's personal watchlist.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who owns this watchlist entry.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Official title of the recommended movie.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "year": {
+          "type": "integer",
+          "description": "Theatrical release year (1888-2035)."
+        },
+        "oneLinePitch": {
+          "type": "string",
+          "description": "Short punchy one-line pitch for the movie.",
+          "minLength": 1,
+          "maxLength": 280
+        },
+        "whyItFits": {
+          "type": "string",
+          "description": "Explanation of why the movie matches the selected moods and custom vibe.",
+          "minLength": 1,
+          "maxLength": 420
+        },
+        "matchScore": {
+          "type": "integer",
+          "description": "Match percentage score between 1 and 100."
+        },
+        "posterStyle": {
+          "type": "string",
+          "description": "Illustrated retro poster style key.",
+          "enum": ["noir", "scifi", "cozy"]
+        },
+        "moods": {
+          "type": "array",
+          "description": "Up to 3 mood chip labels selected when summoning the recommendation."
+        },
+        "customVibe": {
+          "type": "string",
+          "description": "Optional custom vibe text entered by the user.",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the movie was saved to the watchlist."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "year",
+        "oneLinePitch",
+        "whyItFits",
+        "matchScore",
+        "posterStyle",
+        "moods",
+        "customVibe",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{uid}/watchlist/{movieId}": {
+      "schema": {
+        "$ref": "#/entities/WatchlistItem"
+      },
+      "description": "Private personal watchlist subcollection owned strictly by the authenticated user matching {uid}."
+    }
+  }
+}

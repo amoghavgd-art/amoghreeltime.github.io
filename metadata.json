@@ -1,0 +1,6 @@
+{
+  "name": "Reel Quest",
+  "description": "Retro-arcade mood and movie recommender powered by Gemini via Firebase AI Logic, with Google Sign-In and a personal Cloud Firestore watchlist.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,103 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidWatchlistItem(data, uid) {
+      return data.keys().hasAll([
+          'ownerId',
+          'title',
+          'year',
+          'oneLinePitch',
+          'whyItFits',
+          'matchScore',
+          'posterStyle',
+          'moods',
+          'customVibe',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'title',
+          'year',
+          'oneLinePitch',
+          'whyItFits',
+          'matchScore',
+          'posterStyle',
+          'moods',
+          'customVibe',
+          'createdAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == uid
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 160
+        && data.year is int
+        && data.year >= 1888
+        && data.year <= 2035
+        && data.oneLinePitch is string
+        && data.oneLinePitch.size() >= 1
+        && data.oneLinePitch.size() <= 280
+        && data.whyItFits is string
+        && data.whyItFits.size() >= 1
+        && data.whyItFits.size() <= 420
+        && data.matchScore is int
+        && data.matchScore >= 1
+        && data.matchScore <= 100
+        && data.posterStyle is string
+        && data.posterStyle in ['noir', 'scifi', 'cozy']
+        && data.moods is list
+        && data.moods.size() >= 1
+        && data.moods.size() <= 3
+        && data.moods[0] is string
+        && data.moods[0].size() >= 1
+        && data.moods[0].size() <= 60
+        && data.customVibe is string
+        && data.customVibe.size() <= 200
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    match /users/{uid}/watchlist/{movieId} {
+      allow get: if isOwner(uid) && isValidId(movieId) && existing().ownerId == request.auth.uid;
+      allow list: if isOwner(uid) && existing().ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isOwner(uid)
+        && isValidId(movieId)
+        && isValidWatchlistItem(incoming(), uid);
+      allow update: if false;
+      allow delete: if isVerified() && isOwner(uid) && isValidId(movieId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}
